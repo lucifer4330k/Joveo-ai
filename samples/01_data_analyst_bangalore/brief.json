@@ -1,0 +1,175 @@
+{
+  "role": "Data Analyst",
+  "location": "Bangalore, India",
+  "summary": "We found 56 relevant Data Analyst postings in Bangalore, India, with 9% posted in the last 7 days. On pay, the median disclosed salary is ₹10.3L. Job descriptions should lead with PostgreSQL, Data Visualization, A/B Testing.",
+  "insights": [
+    {
+      "dimension": "demand",
+      "finding": "56 relevant Data Analyst postings were analysed in Bangalore, India; Adzuna lists 86 ads across the searched titles.",
+      "stat_key": "demand.relevant_postings",
+      "confidence": "High",
+      "evidence_count": 56,
+      "sample_posting_ids": [
+        "4526403963",
+        "4768940707",
+        "4502317682",
+        "4042524824",
+        "4872152655",
+        "4345884502",
+        "4875339375",
+        "4020155493",
+        "4423277466",
+        "4200122834"
+      ]
+    },
+    {
+      "dimension": "demand",
+      "finding": "9% of these postings were published in the last 7 days, so demand is active right now.",
+      "stat_key": "demand.recent_7d_share",
+      "confidence": "High",
+      "evidence_count": 56,
+      "sample_posting_ids": [
+        "4182989287",
+        "4088539998",
+        "4885631506",
+        "4378872872",
+        "4340034894"
+      ]
+    },
+    {
+      "dimension": "demand",
+      "finding": "The most active employer is Accenture India (3 postings), out of 35 distinct employers hiring.",
+      "stat_key": "demand.top_employer",
+      "confidence": "High",
+      "evidence_count": 56,
+      "sample_posting_ids": [
+        "4337964357",
+        "4778711590",
+        "4182557070"
+      ]
+    },
+    {
+      "dimension": "compensation",
+      "finding": "The median disclosed annual pay is ₹10.3L, and the middle 50% of disclosed salaries fall within ₹9.2L – ₹17.9L.",
+      "stat_key": "comp.median_annual",
+      "confidence": "Medium",
+      "evidence_count": 17,
+      "sample_posting_ids": [
+        "4484499608",
+        "4042524824",
+        "4655712692",
+        "4143314785",
+        "4872152655",
+        "4537349524",
+        "4354334878",
+        "4140930920",
+        "4825431763",
+        "4012256259"
+      ]
+    },
+    {
+      "dimension": "compensation",
+      "finding": "Only 30% of postings disclose a salary, so a stated pay range helps an ad stand out.",
+      "stat_key": "comp.disclosure_share",
+      "confidence": "High",
+      "evidence_count": 56,
+      "sample_posting_ids": [
+        "4484499608",
+        "4042524824",
+        "4655712692",
+        "4143314785",
+        "4872152655",
+        "4537349524",
+        "4354334878",
+        "4140930920",
+        "4825431763",
+        "4012256259"
+      ]
+    },
+    {
+      "dimension": "skills",
+      "finding": "Communication is requested in 38% of 56 postings.",
+      "stat_key": "skills.top_1",
+      "confidence": "High",
+      "evidence_count": 21,
+      "sample_posting_ids": [
+        "4025617199",
+        "4036255120",
+        "4079690271",
+        "4112190371",
+        "4130832644",
+        "4143314785",
+        "4267604791",
+        "4273149932",
+        "4282099854",
+        "4354334878"
+      ]
+    },
+    {
+      "dimension": "skills",
+      "finding": "PostgreSQL is requested in 36% of 56 postings.",
+      "stat_key": "skills.top_2",
+      "confidence": "High",
+      "evidence_count": 20,
+      "sample_posting_ids": [
+        "4036255120",
+        "4042524824",
+        "4101710226",
+        "4112190371",
+        "4182557070",
+        "4182989287",
+        "4198561800",
+        "4273149932",
+        "4423277466",
+        "4472275635"
+      ]
+    }
+  ],
+  "recommendations": {
+    "job_title": "Data Analyst",
+    "salary_band": {
+      "currency": "INR",
+      "period": "year",
+      "low": 923000.0,
+      "median": 1026000.0,
+      "high": 1793000.0,
+      "n_disclosed": 17
+    },
+    "lead_skills": [
+      "PostgreSQL",
+      "Data Visualization",
+      "A/B Testing",
+      "Looker",
+      "Python"
+    ]
+  },
+  "hiring_outlook": {
+    "rating": "Favourable",
+    "reason": "Moderate demand, moderate employer competition and low profile scarcity.",
+    "score": 2,
+    "confidence": "Medium"
+  },
+  "run_notes": {
+    "questions_and_answers": [],
+    "search_queries": [
+      "Data Analyst | Bangalore | page 1 | 50 results (total 57)",
+      "Business Intelligence Analyst | Bangalore | page 1 | 12 results (total 12)",
+      "Reporting Analyst | Bangalore | page 1 | 17 results (total 17)",
+      "Data Analyst | Bangalore | page 2 | 7 results (total 57)"
+    ],
+    "fetch_attempts": 1,
+    "postings_fetched": 86,
+    "postings_after_dedupe": 56,
+    "postings_analysed": 56,
+    "assumptions": [
+      "24% of disclosed salaries had no stated period; it was inferred from magnitude.",
+      "9 Adzuna-predicted salaries were excluded from pay statistics.",
+      "DEMO DATA: no Adzuna key was configured, so postings came from the built-in synthetic market. Figures illustrate the pipeline and are not real market data.",
+      "The hiring outlook is a demand-side proxy: Adzuna shows open jobs, not candidate supply."
+    ],
+    "warnings": [],
+    "model": "offline-heuristic",
+    "data_source": "Demo job market (synthetic, no Adzuna key set)",
+    "generated_at": "2026-12-13T19:06:43.502731"
+  }
+}

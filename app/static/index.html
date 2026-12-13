@@ -1,0 +1,170 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Talent Market Scout</title>
+  <meta name="description" content="Turn a hiring request into an evidence-backed talent market brief.">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Fira+Code:wght@400;500&family=Fira+Sans+Extra+Condensed:wght@600;700&family=Fira+Sans:ital,wght@0,400;0,500;0,600;1,400&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="/static/styles.css">
+  <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'><circle cx='16' cy='16' r='14' fill='%232453D4'/><circle cx='16' cy='16' r='5' fill='%23F5F7FA'/></svg>">
+</head>
+<body>
+  <a class="skip" href="#workspace">Skip to workspace</a>
+
+  <header class="topbar">
+    <div class="brand">
+      <svg class="brand-mark" viewBox="0 0 32 32" aria-hidden="true"><circle cx="16" cy="16" r="13" /><path d="M16 3v6M16 23v6M3 16h6M23 16h6" /><circle class="core" cx="16" cy="16" r="4" /></svg>
+      <span>Talent Market Scout</span>
+    </div>
+    <div class="mode" id="mode" role="status" aria-live="polite">Connecting…</div>
+  </header>
+
+  <div class="layout">
+    <!-- The route: the agent's LangGraph, lit up live -->
+    <nav class="route" aria-label="Agent progress">
+      <h2 class="route-title">The agent's route</h2>
+      <p class="route-sub">Each stop is a node in the graph. Amber means it is waiting for you.</p>
+      <ol class="stops" id="stops"></ol>
+      <div class="legend" aria-hidden="true">
+        <span><i class="dot run"></i>running</span>
+        <span><i class="dot done"></i>done</span>
+        <span><i class="dot wait"></i>needs you</span>
+      </div>
+    </nav>
+
+    <main class="workspace" id="workspace">
+      <!-- Request -->
+      <section class="panel ask" id="ask" aria-labelledby="ask-h">
+        <h1 id="ask-h">Who are you hiring, and where?</h1>
+        <p class="lede">Get a brief on demand, pay and skills, built from live job postings. Every number links back to the postings behind it.</p>
+        <form id="ask-form" class="ask-form" autocomplete="off">
+          <label for="req" class="sr-only">Hiring request</label>
+          <div class="ask-row">
+            <input id="req" name="req" type="text" required minlength="2" maxlength="300"
+                   placeholder="Data Analyst, Bangalore" aria-describedby="req-help">
+            <button type="submit" class="btn primary" id="go">
+              <span>Scout the market</span>
+              <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg>
+            </button>
+          </div>
+          <p id="req-help" class="help">A role and a place. Add seniority, remote, or a currency if they matter.</p>
+          <div class="examples" role="group" aria-label="Example requests">
+            <button type="button" class="chip" data-ex="Data Analyst, Bangalore">Data Analyst, Bangalore</button>
+            <button type="button" class="chip" data-ex="Engineer, Texas">Engineer, Texas</button>
+            <button type="button" class="chip" data-ex="Registered Nurse, Houston">Registered Nurse, Houston</button>
+            <button type="button" class="chip" data-ex="Underwater Welder, Mysore">Underwater Welder, Mysore</button>
+          </div>
+          <label class="toggle">
+            <input type="checkbox" id="auto">
+            <span class="track" aria-hidden="true"><span class="thumb"></span></span>
+            <span>Skip the search-plan review</span>
+          </label>
+        </form>
+      </section>
+
+      <!-- Pause: clarifying questions -->
+      <section class="panel pause" id="clarify" hidden aria-labelledby="clarify-h" aria-live="polite">
+        <div class="pause-head">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M10 9v6M14 9v6"/></svg>
+          <div>
+            <h2 id="clarify-h">A quick question before searching</h2>
+            <p class="help" id="clarify-sub"></p>
+          </div>
+        </div>
+        <form id="clarify-form"></form>
+      </section>
+
+      <!-- Pause: plan approval -->
+      <section class="panel pause" id="plan" hidden aria-labelledby="plan-h" aria-live="polite">
+        <div class="pause-head">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 6h16M4 12h10M4 18h7"/><circle cx="18" cy="16" r="3"/></svg>
+          <div>
+            <h2 id="plan-h">Check the search plan</h2>
+            <p class="help">Nothing has been fetched yet. Edit any field, or approve the plan as it is.</p>
+          </div>
+        </div>
+        <form id="plan-form" class="plan-grid"></form>
+      </section>
+
+      <!-- Live log -->
+      <section class="panel log-panel" id="log-panel" hidden aria-labelledby="log-h">
+        <div class="log-head">
+          <h2 id="log-h">Field log</h2>
+          <span class="thread" id="thread"></span>
+        </div>
+        <ol class="log" id="log" aria-live="polite"></ol>
+      </section>
+
+      <!-- Error -->
+      <section class="panel error" id="error" hidden role="alert"></section>
+
+      <!-- Brief -->
+      <article class="brief" id="brief" hidden aria-labelledby="brief-h"></article>
+    </main>
+  </div>
+
+  <template id="tpl-brief">
+    <header class="brief-head reveal">
+      <div>
+        <p class="brief-kicker">Market brief</p>
+        <h2 id="brief-h" class="brief-title"></h2>
+      </div>
+      <div class="downloads">
+        <a class="btn ghost" data-dl="json" download>JSON</a>
+        <a class="btn ghost" data-dl="md" download>Markdown</a>
+        <button type="button" class="btn ghost" data-copy>Copy Markdown</button>
+      </div>
+    </header>
+    <p class="summary reveal"></p>
+    <div class="demo-note reveal" hidden></div>
+
+    <section class="outlook reveal" aria-label="Hiring outlook">
+      <div class="outlook-rating"></div>
+      <div class="gauge" role="img"></div>
+      <p class="outlook-reason"></p>
+    </section>
+
+    <section class="block reveal" aria-labelledby="ins-h">
+      <h3 id="ins-h">What the postings show</h3>
+      <ul class="insights"></ul>
+    </section>
+
+    <div class="cols">
+      <section class="block reveal" aria-labelledby="pay-h">
+        <h3 id="pay-h">Pay</h3>
+        <div class="pay"></div>
+      </section>
+      <section class="block reveal" aria-labelledby="sk-h">
+        <h3 id="sk-h">Skills employers ask for</h3>
+        <ol class="bars skills"></ol>
+      </section>
+    </div>
+
+    <div class="cols">
+      <section class="block reveal" aria-labelledby="emp-h">
+        <h3 id="emp-h">Who is hiring</h3>
+        <ol class="bars employers"></ol>
+      </section>
+      <section class="block reveal" aria-labelledby="rec-h">
+        <h3 id="rec-h">How recent</h3>
+        <ol class="bars recency"></ol>
+      </section>
+    </div>
+
+    <section class="block reco reveal" aria-labelledby="reco-h">
+      <h3 id="reco-h">Recommendations for the job ad</h3>
+      <dl class="reco-list"></dl>
+    </section>
+
+    <details class="block notes reveal">
+      <summary>Run notes: questions, searches, assumptions</summary>
+      <div class="notes-body"></div>
+    </details>
+  </template>
+
+  <script src="/static/app.js"></script>
+</body>
+</html>

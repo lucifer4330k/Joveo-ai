@@ -1,0 +1,26 @@
+# Render Blueprint: New > Blueprint > pick this repo. Secrets marked sync:false are asked for at creation.
+services:
+  - type: web
+    name: talent-market-scout
+    runtime: docker
+    plan: starter            # a persistent disk needs a paid instance
+    region: singapore        # pick the region nearest your users
+    healthCheckPath: /api/health
+    numInstances: 1          # state is per-process: never scale this above 1
+    disk:
+      name: scout-data
+      mountPath: /data
+      sizeGB: 1
+    envVars:
+      - key: SCOUT_BASIC_AUTH
+        sync: false          # "user:long-random-password"
+      - key: ANTHROPIC_API_KEY
+        sync: false
+      - key: ADZUNA_APP_ID
+        sync: false
+      - key: ADZUNA_APP_KEY
+        sync: false
+      - key: SCOUT_MAX_ACTIVE_RUNS
+        value: "3"
+      - key: SCOUT_RUNS_PER_HOUR
+        value: "30"

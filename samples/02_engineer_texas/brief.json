@@ -1,0 +1,201 @@
+{
+  "role": "Software Engineer",
+  "location": "Texas, United States",
+  "summary": "We found 140 relevant Software Engineer postings in Texas, United States, with 19% posted in the last 7 days. On pay, the median disclosed salary is $144k. Job descriptions should lead with Git, PostgreSQL, Python.",
+  "insights": [
+    {
+      "dimension": "demand",
+      "finding": "140 relevant Software Engineer postings were analysed in Texas, United States; Adzuna lists 167 ads across the searched titles.",
+      "stat_key": "demand.relevant_postings",
+      "confidence": "High",
+      "evidence_count": 140,
+      "sample_posting_ids": [
+        "4433789403",
+        "4114528105",
+        "4432158021",
+        "4609996927",
+        "4004066543",
+        "4862827802",
+        "4601949974",
+        "4039237906",
+        "4604129754",
+        "4084176809"
+      ]
+    },
+    {
+      "dimension": "demand",
+      "finding": "19% of these postings were published in the last 7 days, so demand is active right now.",
+      "stat_key": "demand.recent_7d_share",
+      "confidence": "High",
+      "evidence_count": 140,
+      "sample_posting_ids": [
+        "4800210542",
+        "4080431560",
+        "4577158589",
+        "4674214066",
+        "4397178973",
+        "4408432009",
+        "4335305884",
+        "4361003956",
+        "4634481204",
+        "4704825925"
+      ]
+    },
+    {
+      "dimension": "demand",
+      "finding": "The most active employer is Dell Technologies (12 postings), out of 39 distinct employers hiring.",
+      "stat_key": "demand.top_employer",
+      "confidence": "High",
+      "evidence_count": 140,
+      "sample_posting_ids": [
+        "4575841346",
+        "4525690843",
+        "4290868687",
+        "4236100382",
+        "4709813157",
+        "4804233979",
+        "4261301722",
+        "4347175836",
+        "4126995899",
+        "4252155507"
+      ]
+    },
+    {
+      "dimension": "compensation",
+      "finding": "The median disclosed annual pay is $144k, and the middle 50% of disclosed salaries fall within $117k – $158k.",
+      "stat_key": "comp.median_annual",
+      "confidence": "Low",
+      "evidence_count": 68,
+      "sample_posting_ids": [
+        "4334636679",
+        "4243651686",
+        "4348881749",
+        "4731593271",
+        "4004066543",
+        "4411980092",
+        "4204757378",
+        "4781219797",
+        "4857640145",
+        "4312016093"
+      ]
+    },
+    {
+      "dimension": "compensation",
+      "finding": "50% of postings disclose a salary, so candidates can compare offers easily.",
+      "stat_key": "comp.disclosure_share",
+      "confidence": "High",
+      "evidence_count": 140,
+      "sample_posting_ids": [
+        "4334636679",
+        "4243651686",
+        "4348881749",
+        "4731593271",
+        "4004066543",
+        "4411980092",
+        "4204757378",
+        "4781219797",
+        "4857640145",
+        "4312016093"
+      ]
+    },
+    {
+      "dimension": "skills",
+      "finding": "Git is requested in 36% of 140 postings.",
+      "stat_key": "skills.top_1",
+      "confidence": "High",
+      "evidence_count": 50,
+      "sample_posting_ids": [
+        "4004066543",
+        "4010999320",
+        "4026755396",
+        "4035068963",
+        "4039237906",
+        "4039940991",
+        "4051932274",
+        "4093789813",
+        "4107539804",
+        "4117396967"
+      ]
+    },
+    {
+      "dimension": "skills",
+      "finding": "PostgreSQL is requested in 34% of 140 postings.",
+      "stat_key": "skills.top_2",
+      "confidence": "High",
+      "evidence_count": 48,
+      "sample_posting_ids": [
+        "4013593515",
+        "4050894808",
+        "4093789813",
+        "4100835488",
+        "4107539804",
+        "4121094571",
+        "4142897038",
+        "4210515466",
+        "4215615520",
+        "4234117589"
+      ]
+    }
+  ],
+  "recommendations": {
+    "job_title": "Software Engineer",
+    "salary_band": {
+      "currency": "USD",
+      "period": "year",
+      "low": 116600.0,
+      "median": 144000.0,
+      "high": 158400.0,
+      "n_disclosed": 68
+    },
+    "lead_skills": [
+      "Git",
+      "PostgreSQL",
+      "Python",
+      "Microservices",
+      "REST APIs"
+    ]
+  },
+  "hiring_outlook": {
+    "rating": "Competitive",
+    "reason": "High demand, moderate employer competition and low profile scarcity.",
+    "score": 3,
+    "confidence": "Medium"
+  },
+  "run_notes": {
+    "questions_and_answers": [
+      {
+        "question": "Which kind of engineer: software, civil, mechanical or electrical?",
+        "answer": "software"
+      },
+      {
+        "question": "Should I cover the whole of Texas, or a specific city such as Austin, Dallas, Houston?",
+        "answer": "whole state"
+      },
+      {
+        "question": "Approve the search plan?",
+        "answer": "Approved as proposed"
+      }
+    ],
+    "search_queries": [
+      "Software Engineer | Texas | page 1 | 50 results (total 86)",
+      "Software Developer | Texas | page 1 | 31 results (total 31)",
+      "Backend Engineer | Texas | page 1 | 27 results (total 27)",
+      "Full Stack Developer | Texas | page 1 | 23 results (total 23)",
+      "Software Engineer | Texas | page 2 | 36 results (total 86)"
+    ],
+    "fetch_attempts": 1,
+    "postings_fetched": 167,
+    "postings_after_dedupe": 140,
+    "postings_analysed": 140,
+    "assumptions": [
+      "33% of disclosed salaries had no stated period; it was inferred from magnitude.",
+      "42 Adzuna-predicted salaries were excluded from pay statistics.",
+      "DEMO DATA: no Adzuna key was configured, so postings came from the built-in synthetic market. Figures illustrate the pipeline and are not real market data.",
+      "The hiring outlook is a demand-side proxy: Adzuna shows open jobs, not candidate supply."
+    ],
+    "warnings": [],
+    "model": "offline-heuristic",
+    "data_source": "Demo job market (synthetic, no Adzuna key set)",
+    "generated_at": "2026-12-13T19:06:45.728214"
+  }
+}
