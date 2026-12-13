@@ -103,7 +103,7 @@ def intake(state: ScoutState, config: RunnableConfig, *, store: Optional[BaseSto
             if not llm_view.is_clear and llm_view.questions:
                 ambiguities, questions = llm_view.ambiguities, llm_view.questions[:3]
         except RuntimeError as exc:
-            updates.setdefault("warnings", []).append(f"Ambiguity check by LLM failed, rules only: {exc}")
+            updates.setdefault("warnings", []).append(f"Ambiguity check by LLM failed ({exc.__class__.__name__}); used the rule checks only.")
 
     clarity = ClarityAssessment(is_clear=not questions, ambiguities=ambiguities, questions=questions[:3])
     if not clarity.is_clear and rounds >= MAX_CLARIFY_ROUNDS:

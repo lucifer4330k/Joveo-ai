@@ -3,6 +3,7 @@
 from __future__ import annotations
 
 import json
+import logging
 import re
 from collections import Counter
 from datetime import datetime, timezone
@@ -22,6 +23,8 @@ from ..schemas import (
 from ..analysis.outlook import score_outlook
 from ..state import BatchInput, ScoutState
 
+log = logging.getLogger(__name__)
+
 
 def compact(postings: dict[str, Posting], ids: list[str]) -> list[dict]:
     """The only view of a posting the extraction LLM ever sees."""
@@ -36,8 +39,9 @@ def analyse_batch(payload: BatchInput) -> dict[str, Any]:
     try:
         result, model = structured(ExtractionResult, load_prompt("extract"), user, lambda: offline.extract(items, role))
     except Exception as exc:  # malformed output after retries and the fallback model
+        log.warning("batch %s extraction failed", batch_id, exc_info=True)
         return {"batch_results": [BatchExtraction(batch_id=batch_id, ok=False)],
-                "warnings": [f"Batch {batch_id} ({len(items)} postings) was skipped: extraction failed ({str(exc)[:120]})."]}
+                "warnings": [f"Batch {batch_id} ({len(items)} postings) was skipped: extraction failed ({exc.__class__.__name__})."]}
     wanted = {p["id"] for p in items}
     got = [i for i in result.items if i.posting_id in wanted]
     warnings = []

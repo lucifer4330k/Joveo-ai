@@ -114,7 +114,7 @@ def write_brief(state: ScoutState) -> dict[str, Any]:
         draft, model = structured(BriefDraft, load_prompt("brief"), user, lambda: _template(state))
     except RuntimeError as exc:
         draft, model = _template(state), OFFLINE
-        warnings.append(f"Brief writer LLM failed ({str(exc)[:100]}); used the template writer.")
+        warnings.append(f"Brief writer LLM failed ({exc.__class__.__name__}); used the template writer.")
     brief = assemble(draft, state, model)
     return {"brief": brief, "brief_attempts": attempts, "warnings": warnings, "models_used": [model]}
 
