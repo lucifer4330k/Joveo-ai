@@ -66,16 +66,18 @@ def percentile(sorted_vals: list[float], q: float) -> float:
     return sorted_vals[lo] + (sorted_vals[hi] - sorted_vals[lo]) * (pos - lo)
 
 
-def convert(value: float, src: str, dst: str) -> Optional[float]:
+def convert(value: float, src: str, dst: str, rates: Optional[dict[str, float]] = None) -> Optional[float]:
+    rates = rates or RATES_TO_USD
     if src == dst:
         return value
-    if src not in RATES_TO_USD or dst not in RATES_TO_USD:
+    if src not in rates or dst not in rates:
         return None
-    return value * RATES_TO_USD[src] / RATES_TO_USD[dst]
+    return value * rates[src] / rates[dst]
 
 
 def compute_comp(postings: list[Posting], hints: dict[str, str], local_currency: str,
-                 target_currency: Optional[str] = None) -> CompStats:
+                 target_currency: Optional[str] = None,
+                 rates: Optional[dict[str, float]] = None) -> CompStats:
     """Disclosed (non-predicted) salaries -> annual median and P25/P75."""
     values: list[tuple[float, str]] = []
     inferred = 0
@@ -106,8 +108,8 @@ def compute_comp(postings: list[Posting], hints: dict[str, str], local_currency:
 
     currency = local_currency
     conv_from = None
-    if target_currency and target_currency != local_currency and convert(1, local_currency, target_currency):
-        plausible = [(convert(v, local_currency, target_currency), pid) for v, pid in plausible]
+    if target_currency and target_currency != local_currency and convert(1, local_currency, target_currency, rates):
+        plausible = [(convert(v, local_currency, target_currency, rates), pid) for v, pid in plausible]
         currency, conv_from = target_currency, local_currency
 
     n_rel = max(len(postings), 1)

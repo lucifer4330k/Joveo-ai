@@ -47,4 +47,3 @@ The same graph drives both front ends. The CLI reads answers from stdin or a scr
 - **Trends.** Store each run's stats and show change over time ("demand up 18% vs last month").
 - **Scale-out.** Move to the Postgres checkpointer and store and a Redis event bus so the web tier can run more than one instance.
 - **Evaluation set.** A labelled set of postings to measure extraction precision and recall, and to track it across prompt or model changes.
-- **Live FX** in place of fixed reference rates.

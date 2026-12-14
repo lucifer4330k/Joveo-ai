@@ -1,0 +1,544 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Talent Market Scout: how it works, in plain words</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Fira+Code:wght@400;500&family=Fira+Sans+Condensed:wght@600;700&family=Fira+Sans:ital,wght@0,400;0,500;0,600;1,400&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --ink: #13203b;
+    --ink-2: #3c4a66;
+    --muted: #66728a;
+    --line: #dbe1ec;
+    --soft: #f3f5fa;
+    --blue: #1f4fd1;
+    --blue-soft: #e6edff;
+    --amber: #e59a12;
+    --amber-ink: #9a5d00;
+    --amber-soft: #fff3dc;
+    --red: #c2362b;
+    --green: #1d7a4f;
+  }
+  @page { size: A4; margin: 16mm 17mm 18mm; }
+  @page :first { margin: 0; }
+  * { box-sizing: border-box; }
+  html { -webkit-print-color-adjust: exact; print-color-adjust: exact; }
+  body { margin: 0; font: 400 10.6pt/1.6 "Fira Sans", system-ui, sans-serif; color: var(--ink); }
+  h1, h2, h3 { font-family: "Fira Sans Condensed", "Fira Sans", sans-serif; line-height: 1.15; margin: 0; }
+  h2 { font-size: 23pt; font-weight: 700; margin-bottom: 4mm; }
+  h3 { font-size: 13.5pt; font-weight: 700; margin: 6mm 0 2mm; }
+  p { margin: 0 0 3mm; max-width: 165mm; }
+  ul { margin: 0 0 3mm; padding-left: 5mm; }
+  li { margin-bottom: 1.2mm; }
+  code { font: 400 9pt "Fira Code", monospace; background: var(--soft); padding: 0 1.2mm; border-radius: 1mm; }
+  strong { font-weight: 600; }
+  .lede { font-size: 12pt; color: var(--ink-2); max-width: 155mm; }
+  section { break-before: page; }
+  .keep { break-inside: avoid; }
+  figure { margin: 4mm 0 5mm; break-inside: avoid; }
+  figcaption { font-size: 9pt; color: var(--muted); margin-top: 2mm; }
+  figure svg { display: block; width: 100%; height: auto; }
+  .shot { border: 1px solid var(--line); border-radius: 2.5mm; overflow: hidden; background: #fff; }
+  .shot img { display: block; width: 100%; }
+
+  /* cover */
+  .cover { height: 297mm; position: relative; overflow: hidden; background: var(--ink); color: #fff; padding: 24mm 20mm; }
+  .cover svg.art { position: absolute; right: -8mm; bottom: 0; width: 190mm; }
+  .cover .kicker { font: 500 10pt "Fira Code", monospace; color: #9fb3e6; letter-spacing: .02em; }
+  .cover h1 { font-size: 46pt; font-weight: 700; margin: 8mm 0 6mm; max-width: 140mm; }
+  .cover h1 span { color: var(--amber); }
+  .cover p { color: #c9d3ea; font-size: 13pt; max-width: 120mm; }
+  .cover .meta { position: absolute; left: 20mm; bottom: 20mm; font-size: 9.5pt; color: #9fb3e6; line-height: 1.7; }
+  .cover .meta b { color: #fff; font-weight: 600; }
+
+  /* blocks */
+  .callout { background: var(--amber-soft); border-left: 1.4mm solid var(--amber); border-radius: 0 2mm 2mm 0; padding: 3.5mm 5mm; margin: 4mm 0; break-inside: avoid; }
+  .callout p:last-child { margin-bottom: 0; }
+  .callout.blue { background: var(--blue-soft); border-color: var(--blue); }
+  .grid2 { display: grid; grid-template-columns: 1fr 1fr; gap: 5mm; }
+  .grid2 > * { min-width: 0; }
+  table { width: 100%; border-collapse: collapse; margin: 3mm 0 5mm; font-size: 9.8pt; break-inside: auto; }
+  th { text-align: left; font-weight: 600; background: var(--soft); border-bottom: 1.5px solid var(--ink); padding: 2.2mm 3mm; }
+  td { border-bottom: 1px solid var(--line); padding: 2.4mm 3mm; vertical-align: top; }
+  tr { break-inside: avoid; }
+  td:first-child { font-weight: 600; width: 34%; }
+  .api td:first-child { width: 22%; }
+  .tag { display: inline-block; font: 500 8pt "Fira Code", monospace; padding: .3mm 2mm; border-radius: 5mm; border: 1px solid; white-space: nowrap; }
+  .tag.ai { color: var(--blue); border-color: #b6c6f3; background: var(--blue-soft); }
+  .tag.code { color: var(--green); border-color: #b9dcc9; background: #e9f6ef; }
+  .tag.pause { color: var(--amber-ink); border-color: #f1cf8f; background: var(--amber-soft); }
+  .steps { counter-reset: s; list-style: none; padding: 0; }
+  .steps li { counter-increment: s; position: relative; padding-left: 10mm; margin-bottom: 2.6mm; }
+  .steps li::before { content: counter(s); position: absolute; left: 0; top: .2mm; width: 6.4mm; height: 6.4mm; border-radius: 50%; background: var(--ink); color: #fff; font: 600 8.5pt/6.4mm "Fira Sans"; text-align: center; }
+  .pagehead { display: flex; align-items: baseline; gap: 4mm; margin-bottom: 2mm; }
+  .pagehead .no { font: 500 9pt "Fira Code", monospace; color: var(--amber-ink); }
+  .toc { list-style: none; padding: 0; margin: 4mm 0 0; }
+  .toc li { display: flex; gap: 4mm; padding: 2.4mm 0; border-bottom: 1px solid var(--line); margin: 0; }
+  .toc li span:first-child { font: 500 9pt "Fira Code", monospace; color: var(--amber-ink); width: 8mm; padding-top: .6mm; }
+  .small { font-size: 9pt; color: var(--muted); }
+</style>
+</head>
+<body>
+
+<!-- ============================================================ COVER -->
+<div class="cover">
+  <div class="kicker">Project write-up · December 2026</div>
+  <h1>Talent Market <span>Scout</span></h1>
+  <p>An AI helper for recruiters. You tell it who you are hiring and where. It reads real job ads, asks you when something is unclear, and gives back a short report you can check line by line.</p>
+
+  <svg class="art" viewBox="0 0 760 640" aria-hidden="true">
+    <defs>
+      <pattern id="grid" width="38" height="38" patternUnits="userSpaceOnUse">
+        <path d="M38 0H0V38" fill="none" stroke="#243661" stroke-width="1"/>
+      </pattern>
+      <radialGradient id="glow" cx="50%" cy="50%" r="50%">
+        <stop offset="0" stop-color="#1f4fd1" stop-opacity=".55"/>
+        <stop offset="1" stop-color="#1f4fd1" stop-opacity="0"/>
+      </radialGradient>
+    </defs>
+    <rect width="760" height="640" fill="url(#grid)"/>
+    <!-- contour lines: the "market map" -->
+    <g fill="none" stroke="#33508f" stroke-width="1.4">
+      <path d="M40 520 C160 430 250 470 330 400 S520 300 720 330"/>
+      <path d="M60 580 C190 490 280 520 370 450 S560 360 740 390"/>
+      <path d="M20 460 C140 380 220 410 300 350 S480 250 700 270"/>
+      <path d="M90 620 C220 560 320 580 420 510 S610 430 760 450"/>
+    </g>
+    <circle cx="430" cy="330" r="200" fill="url(#glow)"/>
+    <!-- job pins -->
+    <g>
+      <g transform="translate(250 380)"><path d="M0 0c-12-16-18-26-18-35a18 18 0 0 1 36 0c0 9-6 19-18 35z" fill="#e59a12"/><circle cy="-35" r="6.5" fill="#13203b"/></g>
+      <g transform="translate(560 300)"><path d="M0 0c-12-16-18-26-18-35a18 18 0 0 1 36 0c0 9-6 19-18 35z" fill="#e59a12"/><circle cy="-35" r="6.5" fill="#13203b"/></g>
+      <g transform="translate(640 470)"><path d="M0 0c-9-12-13-19-13-26a13 13 0 0 1 26 0c0 7-4 14-13 26z" fill="#ffffff" opacity=".85"/><circle cy="-26" r="4.5" fill="#13203b"/></g>
+      <g transform="translate(150 500)"><path d="M0 0c-9-12-13-19-13-26a13 13 0 0 1 26 0c0 7-4 14-13 26z" fill="#ffffff" opacity=".85"/><circle cy="-26" r="4.5" fill="#13203b"/></g>
+      <g transform="translate(470 560)"><path d="M0 0c-9-12-13-19-13-26a13 13 0 0 1 26 0c0 7-4 14-13 26z" fill="#ffffff" opacity=".85"/><circle cy="-26" r="4.5" fill="#13203b"/></g>
+    </g>
+    <!-- scout lens over the map, with a small chart inside -->
+    <g transform="translate(430 330)">
+      <circle r="120" fill="#13203b" stroke="#ffffff" stroke-width="7"/>
+      <circle r="120" fill="none" stroke="#e59a12" stroke-width="2" stroke-dasharray="4 10"/>
+      <g fill="#1f4fd1">
+        <rect x="-62" y="10" width="22" height="40" rx="3"/>
+        <rect x="-32" y="-14" width="22" height="64" rx="3"/>
+        <rect x="-2" y="-38" width="22" height="88" rx="3" fill="#e59a12"/>
+        <rect x="28" y="-4" width="22" height="54" rx="3"/>
+      </g>
+      <path d="M-74 50H66" stroke="#ffffff" stroke-width="3" stroke-linecap="round"/>
+      <path d="M0 -120v-26M0 120v26M-120 0h-26M120 0h26" stroke="#ffffff" stroke-width="7" stroke-linecap="round"/>
+      <path d="M84 84l70 70" stroke="#ffffff" stroke-width="20" stroke-linecap="round"/>
+    </g>
+  </svg>
+
+  <div class="meta">
+    <b>Built with</b> Python · LangGraph · FastAPI · Claude<br>
+    <b>Data</b> Adzuna job ads · Frankfurter exchange rates<br>
+    <b>Code</b> github.com/lucifer4330k/Joveo-ai
+  </div>
+</div>
+
+<!-- ============================================================ 1. SUMMARY -->
+<section>
+  <div class="pagehead"><span class="no">01</span><h2>The idea in one minute</h2></div>
+  <p class="lede">Recruiters often ask questions like: "If I open a Data Analyst job in Bangalore, how hard will it be to fill? What should I pay? Which skills should the ad mention?"</p>
+  <p>You could ask a chatbot. It will answer quickly and sound sure of itself, but its numbers come from memory. Nobody can check where they came from, and they may be months or years old.</p>
+  <p>Talent Market Scout works differently. It goes out and <strong>reads today's real job ads</strong>, counts what it finds, and writes a short report. Every number in that report points back to the exact job ads it came from, so a person can check it.</p>
+
+  <div class="callout blue keep">
+    <p><strong>The one rule that makes it trustworthy:</strong> the AI writes the sentences, but it never does the maths. Counting, averages and percentages are done by ordinary, tested program code. Before the report is shown, the program checks that every number the AI wrote really exists in the computed results.</p>
+  </div>
+
+  <h3>What you get back</h3>
+  <ul>
+    <li><strong>A hiring outlook:</strong> easy, balanced, competitive or very hard, with a confidence level.</li>
+    <li><strong>A pay range:</strong> the typical salary and the middle half of the salaries that employers published.</li>
+    <li><strong>The skills employers ask for most</strong>, as a share of the ads.</li>
+    <li><strong>Who is hiring</strong> and how fresh the ads are.</li>
+    <li><strong>Advice for your job ad:</strong> what title to use, what pay to offer, which skills to lead with.</li>
+    <li><strong>Run notes:</strong> every question it asked you, every search it ran and every assumption it made.</li>
+  </ul>
+
+  <h3>What is inside this document</h3>
+  <ol class="toc">
+    <li><span>02</span><span>Which outside services the project talks to</span></li>
+    <li><span>03</span><span>Architecture: how the pieces fit together</span></li>
+    <li><span>04</span><span>A walk through one real run, with screenshots</span></li>
+    <li><span>05</span><span>Human in the loop: where the scout stops and asks you</span></li>
+    <li><span>06</span><span>Failure modes: what can go wrong and what the scout does about it</span></li>
+    <li><span>07</span><span>What's next</span></li>
+  </ol>
+</section>
+
+<!-- ============================================================ 2. SERVICES -->
+<section>
+  <div class="pagehead"><span class="no">02</span><h2>Which outside services it uses</h2></div>
+  <p class="lede">The scout talks to three services on the internet. Each one has a single job. If any of them is missing, the scout still runs, in a reduced "demo" form, and it tells you so on screen.</p>
+
+  <figure>
+    <svg viewBox="0 0 680 270" role="img" aria-label="The browser talks to the Scout server, which talks to Claude, Adzuna and Frankfurter">
+      <defs>
+        <marker id="ar" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="#3c4a66"/></marker>
+      </defs>
+      <!-- browser -->
+      <rect x="10" y="95" width="130" height="80" rx="10" fill="#fff" stroke="#13203b" stroke-width="2"/>
+      <rect x="10" y="95" width="130" height="20" rx="10" fill="#13203b"/>
+      <rect x="10" y="105" width="130" height="10" fill="#13203b"/>
+      <circle cx="24" cy="105" r="3" fill="#e59a12"/><circle cx="34" cy="105" r="3" fill="#fff"/>
+      <text x="75" y="145" text-anchor="middle" font-family="Fira Sans" font-weight="600" font-size="14" fill="#13203b">You</text>
+      <text x="75" y="162" text-anchor="middle" font-family="Fira Sans" font-size="11" fill="#66728a">web page or CLI</text>
+      <!-- server -->
+      <rect x="230" y="70" width="170" height="130" rx="14" fill="#13203b"/>
+      <text x="315" y="118" text-anchor="middle" font-family="Fira Sans Condensed" font-weight="700" font-size="20" fill="#fff">Scout server</text>
+      <text x="315" y="140" text-anchor="middle" font-family="Fira Sans" font-size="11" fill="#c9d3ea">the agent: 13 steps</text>
+      <text x="315" y="156" text-anchor="middle" font-family="Fira Sans" font-size="11" fill="#c9d3ea">+ saved progress (SQLite)</text>
+      <rect x="275" y="170" width="80" height="18" rx="9" fill="#e59a12"/>
+      <text x="315" y="183" text-anchor="middle" font-family="Fira Code" font-size="10" fill="#13203b">does the maths</text>
+      <path d="M142 135H226" stroke="#3c4a66" stroke-width="2" marker-end="url(#ar)" marker-start="url(#ar)"/>
+      <!-- services -->
+      <g font-family="Fira Sans">
+        <rect x="480" y="10" width="190" height="64" rx="10" fill="#e6edff" stroke="#1f4fd1" stroke-width="1.5"/>
+        <text x="496" y="36" font-weight="600" font-size="14" fill="#1f4fd1">Claude (Anthropic)</text>
+        <text x="496" y="56" font-size="11" fill="#3c4a66">reads ads, writes sentences</text>
+        <rect x="480" y="103" width="190" height="64" rx="10" fill="#fff3dc" stroke="#e59a12" stroke-width="1.5"/>
+        <text x="496" y="129" font-weight="600" font-size="14" fill="#9a5d00">Adzuna</text>
+        <text x="496" y="149" font-size="11" fill="#3c4a66">live job ads, 19 countries</text>
+        <rect x="480" y="196" width="190" height="64" rx="10" fill="#e9f6ef" stroke="#1d7a4f" stroke-width="1.5"/>
+        <text x="496" y="222" font-weight="600" font-size="14" fill="#1d7a4f">Frankfurter</text>
+        <text x="496" y="242" font-size="11" fill="#3c4a66">daily exchange rates (free)</text>
+      </g>
+      <path d="M402 110L476 50" stroke="#3c4a66" stroke-width="2" marker-end="url(#ar)"/>
+      <path d="M402 135H476" stroke="#3c4a66" stroke-width="2" marker-end="url(#ar)"/>
+      <path d="M402 160L476 222" stroke="#3c4a66" stroke-width="2" marker-end="url(#ar)" stroke-dasharray="5 4"/>
+    </svg>
+    <figcaption>The dashed line is only used when you ask for pay in a different currency from the country's own.</figcaption>
+  </figure>
+
+  <table class="api">
+    <tr><th>Service</th><th>What the scout uses it for</th><th>Key needed?</th><th>If it is missing or down</th></tr>
+    <tr><td>Claude<br><span class="small">by Anthropic</span></td><td>Understanding your request, choosing which searches to run, reading job descriptions for skills, and writing the report sentences.</td><td>Yes, paid</td><td>Built-in rules do the same jobs in a simpler way. The page shows "Offline reasoning".</td></tr>
+    <tr><td>Adzuna</td><td>Fetching real job ads: title, employer, place, date, published salary and a short description.</td><td>Yes, free tier</td><td>A built-in practice market of made-up ads is used. Every report then says "Demo data" in large letters.</td></tr>
+    <tr><td>Frankfurter</td><td>Converting salaries between currencies (for example pounds to rupees), using the European Central Bank's daily rates.</td><td>No, free and open</td><td>A fixed table of rates inside the project is used, and the report says which rates it used and their date.</td></tr>
+  </table>
+
+  <div class="callout keep">
+    <p><strong>Why add Frankfurter?</strong> Before, the project converted currencies with a fixed table typed into the code. Rates move every day, so that table slowly went stale. Frankfurter is free, needs no account and no key, and publishes the official daily rates. The scout keeps a copy for 12 hours, waits 10 minutes before asking again after a failure, and ignores any rate that is more than three times away from the stored one, so a bad answer from the service cannot produce a silly salary.</p>
+  </div>
+</section>
+
+<!-- ============================================================ 3. ARCHITECTURE -->
+<section>
+  <div class="pagehead"><span class="no">03</span><h2>Architecture</h2></div>
+  <p class="lede">Think of the scout as a small team working through a checklist. Each item on the checklist is one step. Some steps are done by the AI, some by plain code, and two of them are moments where the scout stops and asks you.</p>
+
+  <figure>
+    <svg viewBox="0 0 680 330" role="img" aria-label="Four phases: understand, plan, gather, analyse and write, with two pauses for the human">
+      <defs>
+        <marker id="a2" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0 0L10 5L0 10z" fill="#13203b"/></marker>
+        <marker id="a3" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0 0L10 5L0 10z" fill="#9a5d00"/></marker>
+      </defs>
+      <g font-family="Fira Sans">
+        <!-- phase cards -->
+        <g>
+          <rect x="6" y="110" width="150" height="120" rx="12" fill="#fff" stroke="#13203b" stroke-width="2"/>
+          <text x="20" y="136" font-family="Fira Code" font-size="10" fill="#9a5d00">PHASE 1</text>
+          <text x="20" y="158" font-family="Fira Sans Condensed" font-weight="700" font-size="18" fill="#13203b">Understand</text>
+          <text x="20" y="180" font-size="11" fill="#3c4a66">What role? Where?</text>
+          <text x="20" y="196" font-size="11" fill="#3c4a66">Is anything unclear?</text>
+        </g>
+        <g>
+          <rect x="180" y="110" width="150" height="120" rx="12" fill="#fff" stroke="#13203b" stroke-width="2"/>
+          <text x="194" y="136" font-family="Fira Code" font-size="10" fill="#9a5d00">PHASE 2</text>
+          <text x="194" y="158" font-family="Fira Sans Condensed" font-weight="700" font-size="18" fill="#13203b">Plan</text>
+          <text x="194" y="180" font-size="11" fill="#3c4a66">Which job titles,</text>
+          <text x="194" y="196" font-size="11" fill="#3c4a66">place, time window</text>
+        </g>
+        <g>
+          <rect x="354" y="110" width="150" height="120" rx="12" fill="#fff" stroke="#13203b" stroke-width="2"/>
+          <text x="368" y="136" font-family="Fira Code" font-size="10" fill="#9a5d00">PHASE 3</text>
+          <text x="368" y="158" font-family="Fira Sans Condensed" font-weight="700" font-size="18" fill="#13203b">Gather</text>
+          <text x="368" y="180" font-size="11" fill="#3c4a66">Fetch ads, remove</text>
+          <text x="368" y="196" font-size="11" fill="#3c4a66">copies and misfits</text>
+        </g>
+        <g>
+          <rect x="528" y="110" width="146" height="120" rx="12" fill="#13203b"/>
+          <text x="542" y="136" font-family="Fira Code" font-size="10" fill="#e59a12">PHASE 4</text>
+          <text x="542" y="158" font-family="Fira Sans Condensed" font-weight="700" font-size="18" fill="#fff">Analyse + write</text>
+          <text x="542" y="180" font-size="11" fill="#c9d3ea">Count, then write,</text>
+          <text x="542" y="196" font-size="11" fill="#c9d3ea">then check numbers</text>
+        </g>
+        <path d="M157 170H176" stroke="#13203b" stroke-width="2" marker-end="url(#a2)"/>
+        <path d="M331 170H350" stroke="#13203b" stroke-width="2" marker-end="url(#a2)"/>
+        <path d="M505 170H524" stroke="#13203b" stroke-width="2" marker-end="url(#a2)"/>
+
+        <!-- pause 1: clarify loop above phase 1 -->
+        <rect x="16" y="14" width="130" height="50" rx="25" fill="#fff3dc" stroke="#e59a12" stroke-width="2"/>
+        <text x="81" y="36" text-anchor="middle" font-weight="600" font-size="12" fill="#9a5d00">PAUSE: ask you</text>
+        <text x="81" y="52" text-anchor="middle" font-size="10.5" fill="#3c4a66">up to 3 questions</text>
+        <path d="M60 108V68" stroke="#9a5d00" stroke-width="2" marker-end="url(#a3)" stroke-dasharray="5 4"/>
+        <path d="M102 68V106" stroke="#9a5d00" stroke-width="2" marker-end="url(#a3)" stroke-dasharray="5 4"/>
+        <!-- pause 2 -->
+        <rect x="190" y="14" width="130" height="50" rx="25" fill="#fff3dc" stroke="#e59a12" stroke-width="2"/>
+        <text x="255" y="36" text-anchor="middle" font-weight="600" font-size="12" fill="#9a5d00">PAUSE: you approve</text>
+        <text x="255" y="52" text-anchor="middle" font-size="10.5" fill="#3c4a66">or edit the plan</text>
+        <path d="M255 108V68" stroke="#9a5d00" stroke-width="2" marker-end="url(#a3)" stroke-dasharray="5 4"/>
+
+        <!-- loops below -->
+        <path d="M400 232C400 290 470 290 470 234" fill="none" stroke="#13203b" stroke-width="1.6" marker-end="url(#a2)"/>
+        <text x="436" y="305" text-anchor="middle" font-size="10.5" fill="#3c4a66">too few ads? widen</text>
+        <text x="436" y="319" text-anchor="middle" font-size="10.5" fill="#3c4a66">the search (max 2x)</text>
+        <path d="M570 232C570 290 640 290 640 234" fill="none" stroke="#13203b" stroke-width="1.6" marker-end="url(#a2)"/>
+        <text x="605" y="305" text-anchor="middle" font-size="10.5" fill="#3c4a66">a number is wrong?</text>
+        <text x="605" y="319" text-anchor="middle" font-size="10.5" fill="#3c4a66">rewrite once, then cut</text>
+      </g>
+    </svg>
+    <figcaption>The four phases. Amber shapes are the two places where the scout stops and waits for a person.</figcaption>
+  </figure>
+
+  <h3>The steps, one by one</h3>
+  <table>
+    <tr><th>Step</th><th>What happens</th><th>Who does it</th></tr>
+    <tr><td>Read the request</td><td>Turns "Engineer, Texas" into a tidy form: role, place, country, currency. Checks the place against a list of countries, states and cities.</td><td><span class="tag ai">AI</span> <span class="tag code">code</span></td></tr>
+    <tr><td>Ask you to clarify</td><td>If the request is vague (which kind of engineer? which city?), it stops and asks.</td><td><span class="tag pause">pause</span></td></tr>
+    <tr><td>Plan the search</td><td>Picks up to 5 job titles to search for, the place, how many days back to look, and words to leave out. Code then checks that the plan is sensible.</td><td><span class="tag ai">AI</span> <span class="tag code">code</span></td></tr>
+    <tr><td>You approve the plan</td><td>Shows the plan before anything is fetched. You can change any field, or skip this pause.</td><td><span class="tag pause">pause</span></td></tr>
+    <tr><td>Choose searches</td><td>The AI decides which searches to run and which pages to fetch, with a limit of 6 searches per round.</td><td><span class="tag ai">AI</span></td></tr>
+    <tr><td>Call the jobs API</td><td>Fetches the ads from Adzuna. Answers are cached for 24 hours so the same search costs nothing the second time.</td><td><span class="tag code">code</span></td></tr>
+    <tr><td>Remove duplicates</td><td>The same job is often posted many times. It removes copies three ways: same ad id, same title + company + city, and same description text. It also drops ads that do not match the role.</td><td><span class="tag code">code</span></td></tr>
+    <tr><td>Broaden the search</td><td>If fewer than 30 useful ads are left, it widens the search (for example, a broader title or the whole country), at most twice, and writes down that it did so.</td><td><span class="tag code">code</span></td></tr>
+    <tr><td>Analyse in batches</td><td>Reads the ads in groups of 50 at the same time and pulls out skills, seniority and remote or office work.</td><td><span class="tag ai">AI</span></td></tr>
+    <tr><td>Compute statistics</td><td>Counts, medians, percentages, the pay range and the hiring outlook score.</td><td><span class="tag code">code</span></td></tr>
+    <tr><td>Write the brief</td><td>Writes the report sentences, using only numbers from the computed table.</td><td><span class="tag ai">AI</span></td></tr>
+    <tr><td>Check every number</td><td>Finds every number in the sentences and checks it against the table. If one is wrong, the writer gets one more try; after that, the bad sentence is removed.</td><td><span class="tag code">code</span></td></tr>
+    <tr><td>Finalise</td><td>Saves the report as JSON and Markdown, and remembers your preferences (such as currency) for next time.</td><td><span class="tag code">code</span></td></tr>
+  </table>
+
+<div>
+  <h3>Why "the AI never does the maths"</h3>
+  <p>Language models are good with words and poor at arithmetic. They also sometimes state a number with full confidence when it is simply made up. A recruiter who sets a salary from a made-up number pays for that mistake.</p>
+  <p>So the work is split. The AI only does the jobs that need language: understanding a request, reading a job description, writing a clear sentence. Every number is produced by normal code that has automated tests. Then a final check compares the two.</p>
+
+  <figure>
+    <svg viewBox="0 0 680 220" role="img" aria-label="The number check: a sentence with a correct number passes and a sentence with an invented number is removed">
+      <g font-family="Fira Sans">
+        <rect x="6" y="10" width="220" height="200" rx="12" fill="#f3f5fa" stroke="#dbe1ec"/>
+        <text x="22" y="38" font-family="Fira Sans Condensed" font-weight="700" font-size="16" fill="#13203b">Computed by code</text>
+        <g font-family="Fira Code" font-size="11.5" fill="#3c4a66">
+          <text x="22" y="68">relevant_postings</text><text x="206" y="68" text-anchor="end" fill="#13203b">140</text>
+          <text x="22" y="94">pay_median</text><text x="206" y="94" text-anchor="end" fill="#13203b">$144k</text>
+          <text x="22" y="120">pay_p25 / p75</text><text x="206" y="120" text-anchor="end" fill="#13203b">$117k / $158k</text>
+          <text x="22" y="146">share_7_days</text><text x="206" y="146" text-anchor="end" fill="#13203b">14%</text>
+          <text x="22" y="172">skill_git</text><text x="206" y="172" text-anchor="end" fill="#13203b">36%</text>
+        </g>
+        <path d="M232 110H266" stroke="#13203b" stroke-width="2"/>
+        <circle cx="290" cy="110" r="24" fill="#13203b"/>
+        <text x="290" y="115" text-anchor="middle" font-weight="700" font-size="13" fill="#fff">check</text>
+        <path d="M314 110H340" stroke="#13203b" stroke-width="2"/>
+
+        <rect x="346" y="18" width="328" height="80" rx="12" fill="#e9f6ef" stroke="#1d7a4f" stroke-width="1.5"/>
+        <text x="364" y="46" font-size="12.5" fill="#13203b">"The typical salary is <tspan font-weight="700">$144k</tspan>, and</text>
+        <text x="364" y="64" font-size="12.5" fill="#13203b">most fall between $117k and $158k."</text>
+        <text x="364" y="86" font-family="Fira Code" font-size="10.5" fill="#1d7a4f">✓ every number found in the table: kept</text>
+
+        <rect x="346" y="122" width="328" height="80" rx="12" fill="#fdebea" stroke="#c2362b" stroke-width="1.5"/>
+        <text x="364" y="150" font-size="12.5" fill="#13203b">"Pay has risen <tspan font-weight="700" fill="#c2362b">22%</tspan> since last year."</text>
+        <path d="M362 146H604" stroke="#c2362b" stroke-width="1.6"/>
+        <text x="364" y="172" font-family="Fira Code" font-size="10.5" fill="#c2362b">✗ 22% is not in the table: one rewrite,</text>
+        <text x="364" y="188" font-family="Fira Code" font-size="10.5" fill="#c2362b">  then the sentence is removed</text>
+      </g>
+    </svg>
+    <figcaption>The scout never ships a number it cannot point to. This is what "every insight links back to the ads behind it" means in practice.</figcaption>
+  </figure>
+  </div>
+
+  <h3 class="keep">The building blocks</h3>
+  <div class="grid2">
+    <div>
+      <p><strong>LangGraph</strong> runs the checklist. It lets each step hand its results to the next, run steps in parallel, loop back, and pause in the middle to wait for a person.</p>
+      <p><strong>Saved progress.</strong> After every step, the scout writes its state to a small database file. If the server restarts while it is waiting for your answer, nothing is lost: you can come back and carry on.</p>
+    </div>
+    <div>
+      <p><strong>Two ways to use it.</strong> A web page that shows each step lighting up as it runs, and a command-line tool for people who prefer a terminal. Both drive the same agent.</p>
+      <p><strong>Safety for the web version:</strong> optional password, limits on how many runs can start per hour, size limits on requests, and strict browser security headers. Error messages never include keys or internal details.</p>
+    </div>
+  </div>
+</section>
+
+<!-- ============================================================ 4. WALKTHROUGH -->
+<section>
+  <div class="pagehead"><span class="no">04</span><h2>One run, start to finish</h2></div>
+  <p class="lede">Here is a real run of the project for the request <strong>"Engineer, Texas"</strong>. It was made in demo mode, with no API keys, so the job ads come from the built-in practice market. The screens and steps are exactly the same with real data.</p>
+
+  <figure>
+    <div class="shot"><img src="../assets/screens/01_home.png" alt="Home screen with the request box and the agent's route"></div>
+    <figcaption><strong>The start screen.</strong> Type a role and a place, or pick an example. The list on the left is the agent's route: each line is one step, and it lights up while that step runs. The two amber labels at the top right say the page is in demo mode.</figcaption>
+  </figure>
+
+  <h3>What happened, in order</h3>
+  <ol class="steps">
+    <li>"Engineer" could mean software, civil, mechanical or electrical. "Texas" is a whole state. So the scout <strong>stopped and asked two questions</strong>. We picked "software" and "the whole state".</li>
+    <li>It planned a search for four titles: Software Engineer, Software Developer, Backend Engineer and Full Stack Developer, and left out ads with words like "civil" or "sales". It <strong>stopped again</strong> to show us the plan.</li>
+    <li>We typed a wrong country code on purpose ("zz"). The scout refused it, explained why, and kept our other edits. We fixed it and approved.</li>
+    <li>It ran 5 searches and collected 167 ads. It removed 27 copies, leaving 140 useful ads.</li>
+    <li>It read the 140 ads in three groups at the same time, computed the numbers, wrote 7 findings, and checked every number. All of them matched.</li>
+  </ol>
+
+  <figure>
+    <div class="shot"><img src="../assets/screens/05_field_log.png" alt="Field log listing every step of the run"></div>
+    <figcaption><strong>The field log</strong> records every step as it happens, including both pauses, the rejected edit, each search and its result count.</figcaption>
+  </figure>
+</section>
+
+<section>
+  <h3 style="margin-top:0">The report</h3>
+  <figure>
+    <div class="shot"><img src="../assets/screens/06_outlook.png" alt="Hiring outlook: Competitive"></div>
+    <figcaption><strong>Hiring outlook.</strong> A score from 0 to 6, built from three things: how many ads there are, how many employers compete for people, and how rare the asked-for profile is. Here: "Competitive", with medium confidence.</figcaption>
+  </figure>
+  <figure>
+    <div class="shot"><img src="../assets/screens/07_insights.png" alt="Findings with confidence badges and evidence"></div>
+    <figcaption><strong>Findings.</strong> Each one shows how sure the scout is (High or Low) and how many ads support it. "Show evidence" opens the list of ad ids behind the number. The pay finding is marked Low because a third of those salaries did not say whether they were yearly or monthly, so the scout had to work that out itself.</figcaption>
+  </figure>
+</section>
+
+<section>
+  <div class="grid2">
+    <figure style="margin-top:0">
+      <div class="shot"><img src="../assets/screens/08_pay.png" alt="Pay: median 144k"></div>
+      <figcaption><strong>Pay.</strong> The box is the middle half of published salaries; the line is the typical (median) salary. Salaries that Adzuna estimated, instead of the employer publishing them, are left out.</figcaption>
+    </figure>
+    <figure style="margin-top:0">
+      <div class="shot"><img src="../assets/screens/09_skills.png" alt="Skills employers ask for"></div>
+      <figcaption><strong>Skills.</strong> The share of ads that mention each skill. Different spellings ("Postgres", "PostgreSQL") are merged first.</figcaption>
+    </figure>
+    <figure>
+      <div class="shot"><img src="../assets/screens/10_employers.png" alt="Who is hiring"></div>
+      <figcaption><strong>Who is hiring.</strong> Recruitment agencies are marked, because they often post one job many times.</figcaption>
+    </figure>
+    <figure>
+      <div class="shot"><img src="../assets/screens/11_recency.png" alt="How recent the ads are"></div>
+      <figcaption><strong>How recent.</strong> Lots of fresh ads means employers are hiring right now.</figcaption>
+    </figure>
+  </div>
+  <figure>
+    <div class="shot"><img src="../assets/screens/12_reco.png" alt="Recommendations for the job ad"></div>
+    <figcaption><strong>Advice for your job ad</strong>, taken straight from the numbers above. Soft skills like "communication" are never suggested as headline skills.</figcaption>
+  </figure>
+</section>
+
+<section>
+  <figure style="margin-top:0">
+    <div class="shot"><img src="../assets/screens/13_run_notes.png" alt="Run notes"></div>
+    <figcaption><strong>Run notes</strong> list every question and answer, every search, and every assumption, such as "33% of salaries did not say if they were yearly or monthly, so this was worked out from the amount". Nothing is hidden.</figcaption>
+  </figure>
+  <div class="grid2" style="grid-template-columns: 44mm 1fr; align-items: start;">
+    <figure style="margin:0">
+      <div class="shot"><img src="../assets/screens/15_mobile.png" alt="The report on a phone"></div>
+    </figure>
+    <div>
+      <h3 style="margin-top:0">It works on a phone too</h3>
+      <p>The page rearranges itself for small screens. Animations are switched off for people who have asked their device for reduced motion.</p>
+      <p>The report can also be downloaded as JSON (for other programs) or Markdown (for documents and chat), or copied with one click.</p>
+    </div>
+  </div>
+</section>
+
+<!-- ============================================================ 5. HITL -->
+<section>
+  <div class="pagehead"><span class="no">05</span><h2>Human in the loop</h2></div>
+  <p class="lede">"Human in the loop" means the scout does not guess when guessing would waste your time or money. At two moments it stops, shows you what it is thinking, and waits for you.</p>
+
+  <h3>Pause 1: "A quick question before searching"</h3>
+  <figure>
+    <div class="shot"><img src="../assets/screens/02_clarify.png" alt="Clarifying questions with one-click answers"></div>
+    <figcaption>The scout explains <em>why</em> it is asking, and offers the likely answers as buttons. You can also type your own.</figcaption>
+  </figure>
+  <ul>
+    <li><strong>When:</strong> the role is a broad word ("engineer", "manager"), the place is a whole state or region, or the country is not covered by Adzuna.</li>
+    <li><strong>Cheap first:</strong> simple built-in rules catch the common cases without spending any AI cost. The AI is only asked to double-check when the rules see no problem.</li>
+    <li><strong>Limits:</strong> at most 3 questions per round and 2 rounds. If you answer "don't know", it asks once more, then uses a sensible default and writes that default into the run notes.</li>
+  </ul>
+</section>
+
+<section>
+  <h3 style="margin-top:0">Pause 2: "Check the search plan"</h3>
+  <figure>
+    <div class="shot"><img src="../assets/screens/04_plan_error.png" alt="Search plan editor showing a rejected edit"></div>
+    <figcaption>Every field of the plan can be edited before any job ads are fetched. Here a wrong country code was refused, with a clear reason, and the rest of the edits were kept.</figcaption>
+  </figure>
+  <ul>
+    <li><strong>Why here:</strong> this is the last moment before the scout spends API calls. Fixing a wrong title or place now is free; fixing it after the search means starting over.</li>
+    <li><strong>Safe edits:</strong> every edit goes through the same checks as the AI's own plan. A bad edit is never used; you see the reason and can correct it.</li>
+    <li><strong>Optional:</strong> a switch on the start screen skips this pause for people who trust the plan.</li>
+  </ul>
+
+  <div class="callout keep">
+    <p><strong>Pausing is real, not a trick of the screen.</strong> While the scout waits, its full state is saved to disk. You can close the page, restart the server, and come back later: the scout picks up exactly where it stopped. The web page and the command-line tool use the very same pause, so both behave the same way.</p>
+  </div>
+</section>
+
+<!-- ============================================================ 6. FAILURES -->
+<section>
+  <div class="pagehead"><span class="no">06</span><h2>Failure modes</h2></div>
+  <p class="lede">Real services fail, data is messy, and AI makes mistakes. The scout was built on the idea that each of these will happen. For every one, it has a planned response, and it tells you what it did.</p>
+
+  <table>
+    <tr><th>What can go wrong</th><th>What the scout does</th></tr>
+    <tr><td>Adzuna is slow, busy or down</td><td>Waits and tries again, respecting the "try again later" time the service asks for. It also spaces its own requests so it does not hit the limit, and remembers answers for 24 hours. If a search still fails, the AI is told, so it can try a different search.</td></tr>
+    <tr><td>The AI gives a broken answer</td><td>Tries a stricter answer format, then a second AI model, then built-in rules. A run never stops because one AI reply was badly formed.</td></tr>
+    <tr><td>The AI makes up a number</td><td>The number check catches it. The writer gets one more try; then the sentence is removed.</td></tr>
+    <tr><td>Part of the analysis fails</td><td>The failed group of ads is skipped, a warning goes into the run notes, and the report is built from the rest.</td></tr>
+    <tr><td>Very few ads (a rare job)</td><td>Widens the search up to two times, writes down each change, and lowers the confidence level.</td></tr>
+    <tr><td>The place is not covered</td><td>Asks you first. If there is still no data, it returns an honest "not covered" report with no invented figures.</td></tr>
+    <tr><td>Messy salary data</td><td>Leaves out salaries Adzuna estimated. Works out "per year or per month" from the amount and reports how often it had to. Shows no pay range at all if fewer than 5 real salaries were published.</td></tr>
+    <tr><td>Exchange-rate service is down or wrong</td><td>Falls back to the stored rates and says so. Ignores any rate far away from the stored one.</td></tr>
+    <tr><td>No API keys at all</td><td>Runs fully in demo mode, and labels every screen and report "Demo data".</td></tr>
+    <tr><td>Someone misuses the public web page</td><td>Optional password, a limit on runs per hour and on runs at the same time, size limits on requests, random run ids that cannot be guessed, and error messages that never reveal keys or internals.</td></tr>
+    <tr><td>Server restarts mid-run</td><td>Progress is saved after every step, so the run can be picked up again.</td></tr>
+  </table>
+  <p class="small">All of these behaviours are covered by the project's automated tests (59 tests), which run without any keys or internet access.</p>
+</section>
+
+<!-- ============================================================ 7. NEXT -->
+<section>
+  <div class="pagehead"><span class="no">07</span><h2>What's next</h2></div>
+  <p class="lede">The scout answers today's question well. These are the improvements that would make its answers deeper, in rough order of value.</p>
+
+  <figure>
+    <svg viewBox="0 0 680 120" role="img" aria-label="Roadmap: now, next, later">
+      <g font-family="Fira Sans">
+        <path d="M20 60H660" stroke="#dbe1ec" stroke-width="6" stroke-linecap="round"/>
+        <path d="M20 60H230" stroke="#1f4fd1" stroke-width="6" stroke-linecap="round"/>
+        <circle cx="20" cy="60" r="12" fill="#1f4fd1"/>
+        <circle cx="240" cy="60" r="12" fill="#fff" stroke="#e59a12" stroke-width="4"/>
+        <circle cx="450" cy="60" r="12" fill="#fff" stroke="#dbe1ec" stroke-width="4"/>
+        <circle cx="660" cy="60" r="12" fill="#fff" stroke="#dbe1ec" stroke-width="4"/>
+        <text x="20" y="100" font-weight="600" font-size="12" fill="#13203b">Today</text>
+        <text x="20" y="30" font-size="11" fill="#3c4a66">live demand, pay, skills</text>
+        <text x="240" y="100" text-anchor="middle" font-weight="600" font-size="12" fill="#9a5d00">Next</text>
+        <text x="240" y="30" text-anchor="middle" font-size="11" fill="#3c4a66">trends + full ad text</text>
+        <text x="450" y="100" text-anchor="middle" font-weight="600" font-size="12" fill="#13203b">Then</text>
+        <text x="450" y="30" text-anchor="middle" font-size="11" fill="#3c4a66">candidate supply</text>
+        <text x="660" y="100" text-anchor="end" font-weight="600" font-size="12" fill="#13203b">Later</text>
+        <text x="660" y="30" text-anchor="end" font-size="11" fill="#3c4a66">scale + quality tracking</text>
+      </g>
+    </svg>
+  </figure>
+
+  <table>
+    <tr><th>Idea</th><th>Why it matters</th></tr>
+    <tr><td>Trends over time</td><td>Save each run's numbers and compare them, so a report can say "demand is up 18% since last month" instead of only describing today.</td></tr>
+    <tr><td>Full job descriptions</td><td>Adzuna returns only a short snippet of each ad. Reading the full text for a sample would find more skills and give better pay detail.</td></tr>
+    <tr><td>The candidate side</td><td>Job ads show how many employers are looking. They do not show how many people are available. Adding a source of candidate data (for example a company's own applicant system) would turn the outlook from an educated guess into a real ratio.</td></tr>
+    <tr><td>A quality score for the AI</td><td>Build a set of job ads that people have labelled by hand, and measure how often the AI picks the right skills and seniority. Re-run it whenever the AI model or its instructions change.</td></tr>
+    <tr><td>Room for more users</td><td>Today one server handles everything and saves progress to a local file. For a team, progress would move to a shared database and live updates to a message service, so several servers can share the work.</td></tr>
+    <tr><td>Location suggestions</td><td>Use a free place-name service to suggest nearby cities when a search finds too few ads, instead of jumping straight to the whole country.</td></tr>
+  </table>
+
+  <div class="callout blue keep">
+    <p><strong>In short:</strong> Talent Market Scout reads real job ads, asks before it guesses, does its counting with tested code, and shows the evidence behind every number. When something fails, it falls back to a safer path and tells you what it did.</p>
+  </div>
+  <p class="small">Source code, setup guide and sample reports: github.com/lucifer4330k/Joveo-ai. Screenshots in this document were taken from the running project in demo mode on 14 December 2026.</p>
+</section>
+
+</body>
+</html>

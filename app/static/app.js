@@ -293,6 +293,7 @@ function renderPlan(p) {
     $("#plan-go").textContent = n ? "Save edits and search" : "Approve and search";
     $("#plan-state").textContent = n ? `${n} field${n > 1 ? "s" : ""} changed` : "No changes";
   };
+  form.oninput();  // a rejected edit is redrawn with the user's values: label them as changes
   form.onsubmit = (e) => {
     e.preventDefault();
     const d = diff();
@@ -411,7 +412,7 @@ function renderBrief(b, s, markdown) {
   // run notes
   const list = (title, items, code = false) => items && items.length
     ? el("div", {}, el("h4", { text: title }), el("ul", {}, items.map((x) => el("li", {}, code ? el("code", { text: x }) : x)))) : null;
-  $(".notes-body", root).replaceChildren(
+  $(".notes-body", root).replaceChildren(...[
     el("div", { class: "facts" },
       el("span", {}, el("b", { text: "Fetched " }), String(notes.postings_fetched)),
       el("span", {}, el("b", { text: "After dedupe " }), String(notes.postings_after_dedupe)),
@@ -422,7 +423,8 @@ function renderBrief(b, s, markdown) {
     list("Questions and answers", notes.questions_and_answers.map((q) => `${q.question} → ${q.answer}`)),
     list("Searches run", notes.search_queries, true),
     list("Assumptions", notes.assumptions),
-    list("Warnings", notes.warnings));
+    list("Warnings", notes.warnings),
+  ].filter(Boolean));  // replaceChildren would print an empty list's null as text
 
   root.hidden = false;
   root.classList.remove("show");

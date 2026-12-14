@@ -12,7 +12,7 @@ from typing import Any
 from .. import offline
 from ..analysis import confidence as conf
 from ..analysis.demand import recency_buckets, top_employers
-from ..analysis.salary import RATES_DATE, compute_comp, fmt_money
+from ..analysis.salary import compute_comp, fmt_money
 from ..analysis.skills import count_skills, load_aliases, normalise, save_learned
 from ..config import SNIPPET_CHARS, llm_is_live
 from ..knowledge import ADZUNA_COUNTRIES, SENIORITY_WORDS
@@ -22,6 +22,7 @@ from ..schemas import (
 )
 from ..analysis.outlook import score_outlook
 from ..state import BatchInput, ScoutState
+from ..tools.fx import get_rates
 
 log = logging.getLogger(__name__)
 
@@ -164,10 +165,13 @@ def aggregate(state: ScoutState) -> dict[str, Any]:
     # ---- Compensation (code only) -----------------------------------------------------------
     local = ADZUNA_COUNTRIES.get(plan.country, ("", "USD"))[1]
     hints = {pid: e.pay_period_hint for pid, e in extractions.items()}
-    comp = compute_comp(rel_posts, hints, local, req.currency)
+    rates, rates_date, rates_source = (get_rates() if req.currency and req.currency != local
+                                       else (None, "", ""))  # only fetch rates when converting
+    comp = compute_comp(rel_posts, hints, local, req.currency, rates)
     stats.comp = comp
     if comp.converted_from:
-        assumptions.append(f"Pay converted from {comp.converted_from} to {comp.currency} at static rates dated {RATES_DATE}.")
+        assumptions.append(f"Pay converted from {comp.converted_from} to {comp.currency} using {rates_source} "
+                           f"dated {rates_date}.")
     if comp.inferred_period_share:
         assumptions.append(f"{_pct(comp.inferred_period_share)} of disclosed salaries had no stated period; it was inferred from magnitude.")
     if comp.n_predicted_excluded:

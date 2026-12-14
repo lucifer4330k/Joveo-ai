@@ -37,7 +37,9 @@ It asks before it guesses. A vague request ("Engineer, Texas") pauses the graph 
 - [Project layout](#project-layout)
 - [Known limitations](#known-limitations)
 
-Also see [docs/writeup.md](docs/writeup.md) (one-page write-up), [docs/architecture.md](docs/architecture.md) (graph, state and routers in depth), [docs/demo.md](docs/demo.md) (demo walkthrough) and [samples/](samples/).
+**Plain-language write-up (PDF, with diagrams and screenshots): [docs/Talent-Market-Scout-Writeup.pdf](docs/Talent-Market-Scout-Writeup.pdf).** It covers architecture, human-in-the-loop, failure modes and what's next.
+
+Also see [docs/writeup.md](docs/writeup.md) (one-page technical write-up), [docs/architecture.md](docs/architecture.md) (graph, state and routers in depth), [docs/demo.md](docs/demo.md) (demo walkthrough) and [samples/](samples/).
 
 ---
 
@@ -83,6 +85,7 @@ Copy `.env.example` to `.env` and fill in what you have. The two halves are inde
 |---|---|---|
 | `ANTHROPIC_API_KEY` | [console.anthropic.com](https://console.anthropic.com/) | Claude for parsing, clarifying, planning, tool calling, skill extraction and writing |
 | `ADZUNA_APP_ID`, `ADZUNA_APP_KEY` | [developer.adzuna.com](https://developer.adzuna.com/) (free) | Live postings from the Adzuna search API |
+| *(none needed)* | [frankfurter.dev](https://frankfurter.dev) (free, keyless) | Live exchange rates when pay is shown in another currency; on by default, off with `SCOUT_OFFLINE=1` |
 
 `.env` is git-ignored. Never commit keys. The default models are `anthropic:claude-sonnet-5-5` (primary) and `anthropic:claude-haiku-5-5` (fallback). Change them with `SCOUT_MODEL` and `SCOUT_FALLBACK_MODEL`.
 
@@ -240,7 +243,7 @@ A score of 0–2 is Favourable, 3–4 Competitive and 5–6 Hard to fill. Adzuna
 - The pay period (hourly, daily, monthly, annual, or Indian "LPA") is read from the text where stated, otherwise inferred from magnitude; the inferred share is reported.
 - Values are annualised and filtered by plausibility.
 - The top and bottom 2.5% are trimmed when n ≥ 40.
-- Mixed currencies are converted with fixed reference rates (`RATES_DATE` in [salary.py](src/scout/analysis/salary.py)), and the brief says so.
+- When pay must be shown in another currency, it is converted with **live European Central Bank rates** from [Frankfurter](https://frankfurter.dev) (free, no key, cached for 12 hours). If that service can't be reached, the dated static rates in [salary.py](src/scout/analysis/salary.py) are used. The brief says which rates were used and their date.
 
 ## Edge cases
 
@@ -280,7 +283,7 @@ Environment variables are listed in [.env.example](.env.example).
 pytest -q
 ```
 
-There are 53 tests. They run offline (`SCOUT_OFFLINE=1` is set in `conftest.py`) in a few seconds:
+There are 56 tests. They run offline (`SCOUT_OFFLINE=1` is set in `conftest.py`) in a few seconds:
 
 - **Analysis:** pay-period inference, annualising, percentiles, three-level dedupe, skill aliases and fuzzy merge, confidence, outlook.
 - **Routing:** each router branch, including the broaden cap and `Send` fan-out.
@@ -366,7 +369,7 @@ src/scout/
 app/
   api.py              FastAPI + SSE, drives the graph in a worker thread
   static/             index.html, styles.css, app.js (no build step)
-tests/                53 offline tests
+tests/                56 offline tests
 samples/              the two required sample runs
 docs/                 write-up, architecture, demo walkthrough
 ```
@@ -375,7 +378,7 @@ docs/                 write-up, architecture, demo walkthrough
 
 - **Demand, not supply.** Adzuna lists jobs, not candidates. The outlook is a proxy built from demand signals, and the brief says so.
 - **Adzuna countries only.** There is no UAE, Japan, etc. These get an honest "not covered" brief.
-- **Fixed FX rates.** Mixed-currency pay uses static reference rates dated in `salary.py`, not live rates.
+- **Daily FX rates.** Currency conversion uses ECB reference rates, published once per working day, not intraday market rates.
 - **Description snippets.** Adzuna returns a truncated description, so skill extraction sees roughly the first 500 characters. Skills listed only further down are missed.
 - **Dedupe is heuristic.** It matches on title core, company and city, plus a description hash. Reposts with rewritten text can slip through, and two genuinely different roles with identical titles at one office can be merged.
 - **Single process.** The web app keeps live-run buffers in memory and uses SQLite. Scaling out needs Postgres for the checkpointer and store, and a shared event bus.

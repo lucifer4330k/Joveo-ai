@@ -20,6 +20,7 @@ dist/
 
 # never commit the assessment brief
 *.pdf
+!docs/Talent-Market-Scout-Writeup.pdf
 
 # editors / OS
 .vscode/
