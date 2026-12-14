@@ -283,7 +283,7 @@ Environment variables are listed in [.env.example](.env.example).
 pytest -q
 ```
 
-There are 56 tests. They run offline (`SCOUT_OFFLINE=1` is set in `conftest.py`) in a few seconds:
+There are 60 tests. They run offline (`SCOUT_OFFLINE=1` is set in `conftest.py`) in a few seconds:
 
 - **Analysis:** pay-period inference, annualising, percentiles, three-level dedupe, skill aliases and fuzzy merge, confidence, outlook.
 - **Routing:** each router branch, including the broaden cap and `Send` fan-out.

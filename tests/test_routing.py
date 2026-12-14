@@ -43,6 +43,13 @@ def test_route_enough_broadens_then_gives_up():
     assert isinstance(sends, list) and isinstance(sends[0], Send)
 
 
+def test_route_enough_fans_out_over_200_postings():
+    sends = route_enough(_state(230, 0))
+    assert [s.node for s in sends] == ["analyse_batch"] * 5  # 50+50+50+50+30, all in parallel
+    seen = [p["id"] for s in sends for p in s.arg["postings"]]
+    assert sorted(seen, key=int) == [str(i) for i in range(230)]  # every posting once, none lost
+
+
 def test_route_enough_zero_and_unsupported():
     assert route_enough(_state(0, 2)) == "aggregate"
     assert route_enough(_state(0, 0, country="")) == "aggregate"
